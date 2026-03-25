@@ -1,6 +1,7 @@
-package models
+package llm.timeweb.model
 
 import kotlinx.serialization.Serializable
+import llm.model.ChatMessage
 
 @Serializable
 data class ChatCompletionResponse(
@@ -10,10 +11,4 @@ data class ChatCompletionResponse(
 @Serializable
 data class Choice(
     val message: ChatMessage
-)
-
-@Serializable
-data class ChatMessage(
-    val role: String,
-    val content: String
 )

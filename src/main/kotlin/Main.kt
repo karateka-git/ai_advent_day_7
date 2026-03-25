@@ -1,5 +1,5 @@
-import agent.Agent
-import agent.MrAgent
+import agent.core.Agent
+import agent.impl.MrAgent
 import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.net.http.HttpClient
@@ -8,7 +8,9 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.util.Properties
 import java.util.concurrent.atomic.AtomicBoolean
-import models.ChatRole
+import llm.core.LanguageModel
+import llm.model.ChatRole
+import llm.timeweb.TimewebLanguageModel
 
 private const val CONFIG_FILE = "config/app.properties"
 
@@ -19,10 +21,13 @@ private val systemConsole = System.console()
 
 fun main() {
     val config = loadConfig()
-    val agent: Agent<String> = MrAgent(
+    val languageModel: LanguageModel = TimewebLanguageModel(
         httpClient = HttpClient.newHttpClient(),
         agentId = config.getRequired("AGENT_ID"),
         userToken = config.getRequired("USER_TOKEN")
+    )
+    val agent: Agent<String> = MrAgent(
+        languageModel = languageModel
     )
 
     println("Чат готов. Введите 'exit' или 'quit', чтобы завершить работу.")
@@ -41,6 +46,12 @@ fun main() {
         if (prompt.equals("exit", ignoreCase = true) || prompt.equals("quit", ignoreCase = true)) {
             println("Чат завершён.")
             break
+        }
+
+        if (prompt.equals("clear", ignoreCase = true)) {
+            agent.clearContext()
+            println("Контекст очищен. Системное сообщение сохранено.")
+            continue
         }
 
         try {

@@ -1,4 +1,4 @@
-package agent
+package agent.core
 
 data class AgentInfo(
     val name: String,
